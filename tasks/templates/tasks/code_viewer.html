@@ -1,0 +1,213 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{{ progress_update.file.name|split:"/"|last }} - Code Viewer{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-vsc-dark-plus.min.css">
+<style>
+.code-container {
+    background-color: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.code-header {
+    background-color: #2d2d2d;
+    padding: 12px 16px;
+    border-bottom: 1px solid #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.code-title {
+    color: #ffffff;
+    font-weight: 600;
+    margin: 0;
+}
+
+.code-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.code-content {
+    max-height: 600px;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.code-content pre {
+    margin: 0;
+    padding: 16px;
+    background: transparent !important;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.vs-code-status {
+    background-color: #007acc;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.file-info {
+    background-color: #2d2d2d;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.info-label {
+    color: #858585;
+    font-weight: 500;
+}
+
+.info-value {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Custom scrollbar for code */
+.code-content::-webkit-scrollbar {
+    width: 12px;
+}
+
+.code-content::-webkit-scrollbar-track {
+    background: #1e1e1e;
+}
+
+.code-content::-webkit-scrollbar-thumb {
+    background: #424242;
+    border-radius: 6px;
+}
+
+.code-content::-webkit-scrollbar-thumb:hover {
+    background: #4e4e4e;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-code-slash"></i> Code Viewer
+                <span class="vs-code-status ms-2">VS Code Theme</span>
+            </h2>
+            <a href="{% url 'task_detail' task.id %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Task
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- File Information -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="file-info">
+            <div class="info-item">
+                <span class="info-label">File Name:</span>
+                <span class="info-value">{{ progress_update.file.name|split:"/"|last }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Task:</span>
+                <span class="info-value">{{ task.title }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Uploaded By:</span>
+                <span class="info-value">{{ progress_update.user.get_full_name|default:progress_update.user.username }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Upload Date:</span>
+                <span class="info-value">{{ progress_update.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Progress:</span>
+                <span class="info-value">{{ progress_update.progress_percentage }}%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Code Viewer -->
+<div class="row">
+    <div class="col-12">
+        <div class="code-container">
+            <div class="code-header">
+                <h5 class="code-title">{{ progress_update.file.name|split:"/"|last }}</h5>
+                <div class="code-actions">
+                    <a href="{{ progress_update.file.url }}" class="btn btn-sm btn-outline-primary" download>
+                        <i class="bi bi-download"></i> Download
+                    </a>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="copyCode()">
+                        <i class="bi bi-clipboard"></i> Copy
+                    </button>
+                </div>
+            </div>
+            <div class="code-content">
+                <pre><code class="language-{{ progress_update.get_file_extension|slice:"1:" }}" id="codeContent">{{ progress_update.file.read|safe }}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Update Description -->
+{% if progress_update.description %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-chat-text"></i> Progress Update Description</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ progress_update.description|linebreaks }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
+<script>
+function copyCode() {
+    const codeContent = document.getElementById('codeContent').textContent;
+    navigator.clipboard.writeText(codeContent).then(() => {
+        // Show success message
+        const btn = event.target.closest('button');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check"></i> Copied!';
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('btn-success');
+        
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-outline-secondary');
+        }, 2000);
+    }).catch(err => {
+        console.error('Failed to copy code: ', err);
+    });
+}
+
+// Initialize Prism.js for syntax highlighting
+document.addEventListener('DOMContentLoaded', function() {
+    Prism.highlightAll();
+});
+</script>
+{% endblock %}
