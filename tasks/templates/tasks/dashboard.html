@@ -1,185 +1,240 @@
 {% extends 'tasks/base.html' %}
 
-{% block title %}Dashboard - Task Management System{% endblock %}
+{% block title %}SMARTFLOW Dashboard{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="d-flex justify-content-between align-items-center">
-            <h2>
-                <i class="bi bi-speedometer2"></i> 
-                Dashboard - Welcome, {{ user.first_name|default:user.username }}!
-                <span class="badge bg-secondary">{{ user.userprofile.role|title }}</span>
-            </h2>
-            {% if user.userprofile.role == 'manager' %}
-                <a href="{% url 'create_task' %}" class="btn btn-primary">
-                    <i class="bi bi-plus-circle"></i> Create Task
-                </a>
-            {% endif %}
-        </div>
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2><i class="bi bi-diagram-3"></i> SMARTFLOW Dashboard</h2>
+        <p class="text-muted mb-0">Adaptive task scheduling recommendations for {{ user.first_name|default:user.username }}.</p>
     </div>
+    {% if user.userprofile.role == 'manager' %}
+    <div class="btn-group">
+        <a href="{% url 'create_task' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Create Task</a>
+        <a href="{% url 'projects' %}" class="btn btn-outline-info"><i class="bi bi-kanban"></i> Projects</a>
+        <a href="{% url 'workload' %}" class="btn btn-outline-warning"><i class="bi bi-people"></i> Workload</a>
+        <a href="{% url 'scheduling_config' %}" class="btn btn-outline-light"><i class="bi bi-sliders"></i> Scheduling</a>
+    </div>
+    {% endif %}
 </div>
 
-<!-- Statistics Cards -->
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card stats-card">
-            <div class="stats-number">{{ pending_tasks }}</div>
-            <div class="text-muted">Pending Tasks</div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card stats-card">
-            <div class="stats-number">{{ in_progress_tasks }}</div>
-            <div class="text-muted">In Progress</div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card stats-card">
-            <div class="stats-number">{{ completed_tasks }}</div>
-            <div class="text-muted">Completed</div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card stats-card">
-            <div class="stats-number">{{ tasks|length }}</div>
-            <div class="text-muted">Total Tasks</div>
-        </div>
-    </div>
+<!-- SMARTFLOW overview metrics -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3 col-xl"><div class="card stats-card"><div class="stats-number">{{ total_projects }}</div><div class="text-muted">Projects</div></div></div>
+    <div class="col-6 col-md-3 col-xl"><div class="card stats-card"><div class="stats-number text-info">{{ active_tasks }}</div><div class="text-muted">Active Tasks</div></div></div>
+    <div class="col-6 col-md-3 col-xl"><div class="card stats-card"><div class="stats-number text-success">{{ completed_tasks }}</div><div class="text-muted">Completed</div></div></div>
+    <div class="col-6 col-md-3 col-xl"><div class="card stats-card"><div class="stats-number text-danger">{{ overdue_tasks }}</div><div class="text-muted">Overdue</div></div></div>
+    <div class="col-6 col-md-3 col-xl"><div class="card stats-card"><div class="stats-number text-warning">{{ blocked_tasks }}</div><div class="text-muted">Blocked</div></div></div>
+    <div class="col-6 col-md-3 col-xl"><div class="card stats-card"><div class="stats-number text-orange">{{ high_priority_tasks }}</div><div class="text-muted">High Priority</div></div></div>
+    <div class="col-6 col-md-3 col-xl"><div class="card stats-card"><div class="stats-number">{{ unread_notifications }}</div><div class="text-muted">Unread Alerts</div></div></div>
 </div>
 
-<!-- Tasks List -->
-<div class="card">
-    <div class="card-header">
-        <h5 class="mb-0">
-            <i class="bi bi-list-task"></i> 
-            {% if user.userprofile.role == 'manager' %}All Tasks{% else %}My Tasks{% endif %}
-        </h5>
+<!-- Scheduling engine configuration summary -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="bi bi-sliders"></i> Scheduling Engine Configuration</h6>
+        {% if user.userprofile.role == 'manager' %}<a href="{% url 'scheduling_config' %}" class="btn btn-sm btn-outline-light">Edit</a>{% endif %}
     </div>
     <div class="card-body">
-        {% if tasks %}
-            <div class="table-responsive">
-                <table class="table table-dark table-hover">
-                    <thead>
-                        <tr>
-                            <th>Title</th>
-                            {% if user.userprofile.role == 'manager' %}<th>Assigned To</th>{% endif %}
-                            <th>Status</th>
-                            <th>Priority</th>
-                            <th>Created</th>
-                            <th>Due Date</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for task in tasks %}
-                            <tr>
-                                <td>
-                                    <strong>{{ task.title }}</strong>
-                                    {% if task.is_overdue %}
-                                        <span class="badge bg-danger ms-2">Overdue</span>
-                                    {% endif %}
-                                </td>
-                                {% if user.userprofile.role == 'manager' %}
-                                    <td>
-                                        {% if task.assigned_to %}
-                                            {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
-                                        {% else %}
-                                            <span class="text-muted">Unassigned</span>
-                                        {% endif %}
-                                    </td>
-                                {% endif %}
-                                <td>
-                                    <span class="badge status-{{ task.status|slugify }}">
-                                        {{ task.get_status_display }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="badge priority-{{ task.priority|slugify }}">
-                                        {{ task.get_priority_display }}
-                                    </span>
-                                </td>
-                                <td>{{ task.created_at|date:"M d, Y" }}</td>
-                                <td>
-                                    {% if task.due_date %}
-                                        {{ task.due_date|date:"M d, Y H:i" }}
-                                    {% else %}
-                                        <span class="text-muted">No due date</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <div class="btn-group" role="group">
-                                        <!-- Status Update Form -->
-                                        <form method="post" action="{% url 'update_task' task.id %}" class="d-inline">
-                                            {% csrf_token %}
-                                            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
-                                                <option value="">Change Status</option>
-                                                <option value="pending" {% if task.status == 'pending' %}selected{% endif %}>Pending</option>
-                                                <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>In Progress</option>
-                                                <option value="completed" {% if task.status == 'completed' %}selected{% endif %}>Completed</option>
-                                            </select>
-                                        </form>
-                                        
-                                        {% if user.userprofile.role == 'manager' %}
-                                            <a href="#" class="btn btn-sm btn-outline-danger" onclick="confirmDelete('{{ task.id }}')">
-                                                <i class="bi bi-trash"></i>
-                                            </a>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div class="text-center py-4">
-                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
-                <h5 class="mt-3">No tasks found</h5>
-                <p class="text-muted">
-                    {% if user.userprofile.role == 'manager' %}
-                        Start by creating your first task.
-                    {% else %}
-                        You haven't been assigned any tasks yet.
-                    {% endif %}
-                </p>
-            </div>
-        {% endif %}
+        <div class="row text-center">
+            <div class="col-6 col-md-2 mb-2"><small class="text-muted d-block">α Priority</small><strong>{{ scheduling_config.priority_weight }}</strong></div>
+            <div class="col-6 col-md-2 mb-2"><small class="text-muted d-block">β Deadline</small><strong>{{ scheduling_config.deadline_weight }}</strong></div>
+            <div class="col-6 col-md-2 mb-2"><small class="text-muted d-block">γ Workload</small><strong>{{ scheduling_config.workload_weight }}</strong></div>
+            <div class="col-6 col-md-2 mb-2"><small class="text-muted d-block">δ Resource</small><strong>{{ scheduling_config.resource_weight }}</strong></div>
+            <div class="col-6 col-md-2 mb-2"><small class="text-muted d-block">Horizon (days)</small><strong>{{ scheduling_config.scheduling_horizon_days }}</strong></div>
+            <div class="col-6 col-md-2 mb-2"><small class="text-muted d-block">Dependency Boost</small><strong>{{ scheduling_config.dependency_boost }}</strong></div>
+            <div class="col-6 col-md-3 mb-2"><small class="text-muted d-block">High ≥</small><strong>{{ scheduling_config.high_threshold }}</strong></div>
+            <div class="col-6 col-md-3 mb-2"><small class="text-muted d-block">Normal ≥</small><strong>{{ scheduling_config.normal_threshold }}</strong></div>
+            <div class="col-12 col-md-6 mb-2"><small class="text-muted d-block">Refresh Interval</small><strong>{{ scheduling_config.periodic_refresh_minutes }} min</strong></div>
+        </div>
+        <small class="text-muted">TPS = αP + βD + γW + δR. Weights are normalized automatically; thresholds and horizon are configurable.</small>
     </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
-{% if user.userprofile.role == 'manager' %}
-<div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content bg-dark">
-            <div class="modal-header">
-                <h5 class="modal-title">Confirm Delete</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                Are you sure you want to delete this task? This action cannot be undone.
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <form method="post" id="deleteForm" style="display: inline;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">Delete</button>
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h5 class="mb-0"><i class="bi bi-stars"></i> Intelligent Ranked Task List</h5>
+                <form class="d-flex gap-2" method="get">
+                    <input type="search" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search tasks">
+                    <select name="project" class="form-select form-select-sm">
+                        <option value="">All projects</option>
+                        {% for project in projects %}<option value="{{ project.id }}" {% if project_filter == project.id|stringformat:'s' %}selected{% endif %}>{{ project.name }}</option>{% endfor %}
+                    </select>
+                    <button class="btn btn-sm btn-outline-info">Filter</button>
                 </form>
+            </div>
+            <div class="card-body">
+                {% if tasks %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-dark table-hover align-middle">
+                        <thead><tr><th style="width:44px;">Rank</th><th>Task</th><th style="width:62px;">TPS</th><th style="width:128px;">P / D / W / R</th><th style="width:84px;">Action</th><th style="width:90px;">Status</th><th style="width:90px;">Assignee</th><th style="width:88px;">Progress</th><th style="width:44px;"></th></tr></thead>
+                        <tbody>
+                        {% for task in tasks %}
+                        <tr>
+                            <td>{% if task.schedule_state.rank %}#{{ task.schedule_state.rank }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                            <td>
+                                <strong>{{ task.title }}</strong>
+                                {% if task.project %}<span class="badge bg-secondary ms-1">{{ task.project.name }}</span>{% endif %}
+                                {% if task.schedule_state.is_blocked %}<span class="badge bg-warning ms-1">Blocked</span>{% endif %}
+                                <div class="small mt-1">
+                                    <span class="badge priority-{{ task.priority|slugify }}">{{ task.get_priority_display }}</span>
+                                    {% if task.due_date %}
+                                        <span class="due-{{ task.due_state }} ms-1"><i class="bi bi-calendar-event"></i> {{ task.due_date|date:"M d, H:i" }}</span>
+                                        <span class="badge due-{{ task.due_state }} ms-1">{{ task.due_label }}</span>
+                                    {% else %}
+                                        <span class="text-muted ms-1"><i class="bi bi-calendar-x"></i> No deadline</span>
+                                    {% endif %}
+                                </div>
+                                {% if task.schedule_state.is_blocked and task.schedule_state.unfinished_prerequisite_details %}
+                                <div class="small text-warning"><i class="bi bi-link-45deg"></i> Blocked by: {{ task.schedule_state.unfinished_prerequisite_details }}</div>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge bg-primary">{{ task.schedule_state.tps|default:"0.00" }}</span></td>
+                            <td class="text-muted text-nowrap" style="font-size:.7rem;">{{ task.schedule_state.normalized_priority|default:0|floatformat:2 }}/{{ task.schedule_state.deadline_urgency|default:0|floatformat:2 }}/{{ task.schedule_state.workload_balance|default:0|floatformat:2 }}/{{ task.schedule_state.resource_availability|default:0|floatformat:2 }}</td>
+                            <td>
+                                {% if task.status == 'completed' or task.status == 'cancelled' %}
+                                <span class="text-muted">—</span>
+                                {% elif task.schedule_state.action == 'high' %}<span class="badge bg-danger">High</span>
+                                {% elif task.schedule_state.action == 'normal' %}<span class="badge bg-info">Normal</span>
+                                {% elif task.schedule_state.action == 'blocked' %}<span class="badge bg-warning">Blocked</span>
+                                {% elif task.schedule_state.action == 'low' %}<span class="badge bg-secondary">Low</span>
+                                {% elif task.schedule_state %}<span class="badge bg-secondary">{{ task.schedule_state.get_action_display }}</span>
+                                {% else %}<span class="text-muted">—</span>{% endif %}
+                            </td>
+                            <td><span class="badge status-{{ task.status|slugify }}">{{ task.get_status_display }}</span></td>
+                            <td>{{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"Unassigned" }}</td>
+                            <td><div class="progress"><div class="progress-bar progress-{{ task.progress_tone }}" style="width: {{ task.progress_percentage }}%;">{{ task.progress_percentage }}%</div></div></td>
+                            <td>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-info px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Task actions"><i class="bi bi-three-dots-vertical"></i></button>
+                                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="{% url 'task_detail' task.id %}"><i class="bi bi-eye"></i> View details</a></li>
+                                        {% if user.userprofile.role == 'manager' or task.assigned_to == user %}
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><h6 class="dropdown-header">Set status</h6></li>
+                                        <li><form method="post" action="{% url 'update_task' task.id %}">{% csrf_token %}<input type="hidden" name="status" value="pending"><button type="submit" class="dropdown-item">Mark Pending</button></form></li>
+                                        <li><form method="post" action="{% url 'update_task' task.id %}">{% csrf_token %}<input type="hidden" name="status" value="in_progress"><button type="submit" class="dropdown-item">Mark In Progress</button></form></li>
+                                        <li><form method="post" action="{% url 'update_task' task.id %}">{% csrf_token %}<input type="hidden" name="status" value="completed"><button type="submit" class="dropdown-item">Mark Completed</button></form></li>
+                                        <li><form method="post" action="{% url 'update_task' task.id %}">{% csrf_token %}<input type="hidden" name="status" value="cancelled"><button type="submit" class="dropdown-item">Mark Cancelled</button></form></li>
+                                        {% endif %}
+                                        {% if user.userprofile.role == 'manager' %}
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><form method="post" action="{% url 'delete_task' task.id %}" onsubmit="return confirm('Delete this task? This cannot be undone.');">{% csrf_token %}<button type="submit" class="dropdown-item"><i class="bi bi-trash"></i> Delete task</button></form></li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4"><i class="bi bi-inbox" style="font-size:3rem"></i><h5>No tasks found</h5></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header"><h6 class="mb-0"><i class="bi bi-people"></i> Team Workload</h6></div>
+            <div class="card-body">
+                {% for row in workload_rows %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between"><strong>{{ row.user.username }}</strong><span>{{ row.utilization }}%</span></div>
+                    <div class="progress"><div class="progress-bar {% if row.status == 'overloaded' %}bg-danger{% elif row.status == 'underutilized' %}bg-success{% else %}bg-warning{% endif %}" style="width: {{ row.utilization|floatformat:0 }}%"></div></div>
+                    <small class="text-muted">{{ row.active_tasks }}/{{ row.capacity }} active tasks · {{ row.available_capacity }} available · effort {{ row.estimated_effort }}</small>
+                </div>
+                {% empty %}<p class="text-muted">No workers or coders available.</p>{% endfor %}
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header"><h6 class="mb-0"><i class="bi bi-clock"></i> Upcoming Deadlines</h6></div>
+            <div class="card-body">
+                {% for task in upcoming_deadlines %}<div class="mb-2"><a href="{% url 'task_detail' task.id %}">{{ task.title }}</a><br><span class="small due-{{ task.due_state }}">{{ task.due_date|date:"M d, Y H:i" }}</span> <span class="badge due-{{ task.due_state }}">{{ task.due_label }}</span></div>{% empty %}<p class="text-muted">No upcoming deadlines.</p>{% endfor %}
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center"><h6 class="mb-0"><i class="bi bi-bell"></i> Recent Notifications</h6><a href="{% url 'notifications' %}" class="btn btn-sm btn-outline-info">All</a></div>
+            <div class="card-body">
+                {% for notification in recent_notifications %}
+                <div class="border-bottom py-2 small {% if not notification.is_read %}fw-bold{% endif %}">
+                    {{ notification.message }}
+                    <div class="text-muted">{{ notification.created_at|date:"M d, H:i" }}{% if notification.task %} · <a href="{% url 'task_detail' notification.task.id %}">Open</a>{% endif %}</div>
+                </div>
+                {% empty %}<p class="text-muted mb-0">No notifications yet.</p>{% endfor %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0"><i class="bi bi-journal-text"></i> Recent Activity</h6></div>
+            <div class="card-body">
+                {% for log in recent_activity %}
+                <div class="small mb-2">
+                    <i class="bi bi-dot"></i> <strong>{{ log.get_action_display|default:log.action }}</strong>
+                    {% if log.task %} on <a href="{% url 'task_detail' log.task.id %}">{{ log.task.title }}</a>{% endif %}
+                    <div class="text-muted">{{ log.user.username|default:"system" }} · {{ log.created_at|date:"M d, H:i" }}{% if log.details %} · {{ log.details }}{% endif %}</div>
+                </div>
+                {% empty %}<p class="text-muted mb-0">No activity recorded yet.</p>{% endfor %}
             </div>
         </div>
     </div>
 </div>
-{% endif %}
-{% endblock %}
 
-{% block extra_js %}
 {% if user.userprofile.role == 'manager' %}
-<script>
-function confirmDelete(taskId) {
-    document.getElementById('deleteForm').action = `/delete-task/${taskId}/`;
-    new bootstrap.Modal(document.getElementById('deleteModal')).show();
-}
-</script>
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="mb-0"><i class="bi bi-lightbulb"></i> Assignment Recommendations</h6></div>
+            <div class="card-body">
+                {% for item in recommendations %}
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span><a href="{% url 'task_detail' item.task.id %}">{{ item.task.title }}</a> <span class="badge bg-primary">TPS {{ item.state.tps }}</span></span>
+                    <span>{% if item.recommended_user %}<span class="badge bg-success">{{ item.recommended_user.username }}</span>{% else %}<span class="badge bg-warning">No suitable capacity</span>{% endif %}</span>
+                </div>
+                {% empty %}<p class="text-muted mb-0">No unassigned eligible tasks to recommend.</p>{% endfor %}
+                <small class="text-muted d-block mt-2">Recommendations require manager approval and never auto-reassign tasks.</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="mb-0"><i class="bi bi-person-dash"></i> Unassigned Active Tasks</h6></div>
+            <div class="card-body">
+                {% for task in unassigned_tasks %}
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <a href="{% url 'task_detail' task.id %}">{{ task.title }}</a>
+                    <span class="badge {{ task.priority|slugify }}-badge priority-{{ task.priority|slugify }}">{{ task.get_priority_display }}</span>
+                </div>
+                {% empty %}<p class="text-muted mb-0">All active tasks are assigned.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="bi bi-kanban"></i> Project Progress</h6>
+        <a href="{% url 'projects' %}" class="btn btn-sm btn-outline-info">Manage Projects</a>
+    </div>
+    <div class="card-body">
+        {% for row in project_rows %}
+        <div class="mb-3">
+            <div class="d-flex justify-content-between">
+                <strong>{{ row.project.name }}</strong>
+                <span>
+                    <span class="badge bg-secondary">{{ row.total }} tasks</span>
+                    <span class="badge bg-success">{{ row.completed }} done</span>
+                    <span class="badge bg-info">{{ row.active }} active</span>
+                    {% if row.overdue %}<span class="badge bg-danger">{{ row.overdue }} overdue</span>{% endif %}
+                    {% if row.blocked %}<span class="badge bg-warning">{{ row.blocked }} blocked</span>{% endif %}
+                </span>
+            </div>
+            <div class="progress mt-1"><div class="progress-bar progress-{{ row.progress_tone }}" style="width: {{ row.progress }}%;">{{ row.progress }}%</div></div>
+        </div>
+        {% empty %}<p class="text-muted mb-0">No projects created yet.</p>{% endfor %}
+    </div>
+</div>
 {% endif %}
 {% endblock %}

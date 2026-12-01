@@ -1,0 +1,9 @@
+{% extends 'tasks/base.html' %}
+{% block title %}Scheduling Configuration - SMARTFLOW{% endblock %}
+{% block content %}
+<h2><i class="bi bi-sliders"></i> SMARTFLOW Scheduling Configuration</h2>
+<div class="card mt-3"><div class="card-body">
+<p class="text-muted">Weights are normalized automatically for TPS = αP + βD + γW + δR. Negative weights and zero total weight are rejected.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Save & Recalculate</button></form>
+</div></div>
+{% endblock %}

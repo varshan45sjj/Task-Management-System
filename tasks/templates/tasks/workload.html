@@ -1,0 +1,11 @@
+{% extends 'tasks/base.html' %}
+{% block title %}Workload - SMARTFLOW{% endblock %}
+{% block content %}
+<h2><i class="bi bi-people"></i> Workload Analysis</h2>
+<div class="card mt-3"><div class="card-header">Team Capacity</div><div class="card-body table-responsive">
+<table class="table table-dark"><thead><tr><th>User</th><th>Active Tasks</th><th>Effort</th><th>Capacity</th><th>Available</th><th>Utilization</th><th>Status</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.user.username }}</td><td>{{ row.active_tasks }}</td><td>{{ row.estimated_effort }}</td><td>{{ row.capacity }}</td><td>{{ row.available_capacity }}</td><td>{{ row.utilization }}%</td><td><span class="badge bg-info">{{ row.status }}</span></td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="row mt-3"><div class="col-md-6"><div class="card"><div class="card-header">Unassigned Tasks</div><div class="card-body">{% for task in unassigned_tasks %}<p><a href="{% url 'task_detail' task.id %}">{{ task.title }}</a></p>{% empty %}<p class="text-muted">No unassigned active tasks.</p>{% endfor %}</div></div></div>
+<div class="col-md-6"><div class="card"><div class="card-header">Assignment Recommendations</div><div class="card-body">{% for item in recommendations %}<p><strong>{{ item.task.title }}</strong> → {% if item.recommended_user %}{{ item.recommended_user.username }}{% else %}<span class="text-warning">No suitable user with spare capacity/resources</span>{% endif %}</p>{% empty %}<p class="text-muted">No recommendations currently.</p>{% endfor %}<small class="text-muted">Recommendations require manager approval and do not auto-reassign tasks.</small></div></div></div></div>
+{% endblock %}

@@ -1,6 +1,6 @@
 {% extends 'tasks/base.html' %}
 
-{% block title %}Dashboard v2 - Task Management System{% endblock %}
+{% block title %}Dashboard v2 - SMARTFLOW{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -14,14 +14,14 @@
 }
 
 .progress-bar-container {
-    background-color: #2d2d2d;
+    background-color: #0D1C42;
     border-radius: 10px;
     overflow: hidden;
 }
 
 .progress-bar-fill {
     height: 8px;
-    background: linear-gradient(90deg, #4a9eff, #3a8eef);
+    background: #FCF1D0;
     transition: width 0.3s ease;
 }
 
@@ -30,19 +30,19 @@
 }
 
 .file-upload-btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #22396F;
     border: none;
-    color: white;
+    color: #FCF1D0;
 }
 
 .file-upload-btn:hover {
-    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    background: #0D1C42;
 }
 
 .category-filter {
-    background-color: #2d2d2d;
-    border: 1px solid #404040;
-    color: white;
+    background-color: #0D1C42;
+    border: 1px solid #22396F;
+    color: #FCF1D0;
     padding: 8px 15px;
     border-radius: 5px;
     text-decoration: none;
@@ -50,8 +50,8 @@
 }
 
 .category-filter:hover, .category-filter.active {
-    background-color: #4a9eff;
-    color: white;
+    background-color: #FCF1D0;
+    color: #010736;
 }
 
 .category-badge {
@@ -255,7 +255,7 @@
                                 <td>
                                     <div class="progress task-progress" style="height: 20px;">
                                         <div class="progress-bar" role="progressbar" 
-                                             style="width: {{ task.progress_percentage }}%; background-color: #4a9eff;"
+                                             style="width: {{ task.progress_percentage }}%; background-color: #FCF1D0;"
                                              aria-valuenow="{{ task.progress_percentage }}" 
                                              aria-valuemin="0" aria-valuemax="100">
                                             {{ task.progress_percentage }}%

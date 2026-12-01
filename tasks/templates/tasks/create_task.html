@@ -1,6 +1,6 @@
 {% extends 'tasks/base.html' %}
 
-{% block title %}Create Task - Task Management System{% endblock %}
+{% block title %}Create Task - SMARTFLOW{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -33,6 +33,19 @@
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
+                            <label for="{{ form.project.id_for_label }}" class="form-label">Project</label>
+                            {{ form.project }}
+                            {% if form.project.errors %}<div class="text-danger">{{ form.project.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}<div class="text-danger">{{ form.category.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
                             <label for="{{ form.assigned_to.id_for_label }}" class="form-label">Assign To</label>
                             {{ form.assigned_to }}
                             {% if form.assigned_to.errors %}
@@ -56,6 +69,18 @@
                             <div class="text-danger">{{ form.due_date.errors }}</div>
                         {% endif %}
                         <div class="form-text">Optional: Set a deadline for this task</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.estimated_effort.id_for_label }}" class="form-label">Estimated Effort</label>
+                            {{ form.estimated_effort }}
+                            {% if form.estimated_effort.errors %}<div class="text-danger">{{ form.estimated_effort.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.required_resource_units.id_for_label }}" class="form-label">Required Resource Units</label>
+                            {{ form.required_resource_units }}
+                            {% if form.required_resource_units.errors %}<div class="text-danger">{{ form.required_resource_units.errors }}</div>{% endif %}
+                        </div>
                     </div>
                     
                     <div class="d-flex justify-content-between">

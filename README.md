@@ -1,6 +1,6 @@
-# Task Management System
+# SMARTFLOW Task Management System
 
-A Django-based task management system with role-based access control, task progress updates, file uploads, and a modern dashboard.
+A Django-based intelligent task management system with role-based access control, task progress updates, file uploads, dependency-aware scheduling, workload analysis, and SMARTFLOW task ranking.
 
 ## Features
 
@@ -11,6 +11,11 @@ A Django-based task management system with role-based access control, task progr
 - Task priority and due date tracking
 - Dashboard statistics for pending, in-progress, and completed tasks
 - Responsive UI for desktop and mobile devices
+- SMARTFLOW scheduling score: `TPS = αP + βD + γW + δR`
+- Configurable scheduling weights, thresholds, and horizon
+- Task dependencies with circular dependency prevention
+- Workload dashboard and assignment recommendations
+- In-app notifications and activity logs
 
 ## User Roles
 
@@ -190,6 +195,8 @@ TMS/
 - `python manage.py setup_demo_data`
 - `python manage.py runserver`
 - `python manage.py test`
+
+See `SMARTFLOW_AUDIT.md` for the architecture audit, gap analysis, algorithm details, limitations, and verification notes.
 
 ## Troubleshooting
 

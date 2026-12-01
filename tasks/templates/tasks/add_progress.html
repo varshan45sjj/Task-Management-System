@@ -1,0 +1,69 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Add Progress - {{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-upload"></i> Add Progress Update
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h5>{{ task.title }}</h5>
+                    <p class="text-muted mb-0">Current progress: <span class="badge bg-{{ task.progress_tone }}">{{ task.progress_percentage }}%</span></p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">Progress Description *</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.progress_percentage.id_for_label }}" class="form-label">Progress Percentage *</label>
+                        {{ form.progress_percentage }}
+                        {% if form.progress_percentage.errors %}
+                            <div class="text-danger">{{ form.progress_percentage.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.file_type.id_for_label }}" class="form-label">File Type</label>
+                        {{ form.file_type }}
+                        {% if form.file_type.errors %}
+                            <div class="text-danger">{{ form.file_type.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.file.id_for_label }}" class="form-label">Upload File</label>
+                        {{ form.file }}
+                        {% if form.file.errors %}
+                            <div class="text-danger">{{ form.file.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">Optional: attach a document, screenshot, or code file.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'task_detail' task.id %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Task
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-upload"></i> Add Progress
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
